@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Login Admin - Callback, Promise, Module</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      width: 320px;
+      text-align: center;
+    }
+    input {
+      width: 90%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    button {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    #output {
+      margin-top: 20px;
+      text-align: left;
+      font-size: 14px;
+      color: #333;
+      background: #e7f4e4;
+      padding: 10px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Login Admin</h2>
+    <input type="text" id="username" placeholder="Masukkan username" />
+    <button onclick="handleLogin()">Login</button>
+    <div id="output"></div>
+  </div>
+
+  <script>
+    // ====== Fungsi Modul (modul system sederhana) ======
+    const ModulSystem = {
+      login: function(username, callback) {
+        document.getElementById("output").innerHTML = "Memeriksa username...";
+        setTimeout(() => {
+          if (username === "admin") {
+            callback(null, username);
+          } else {
+            callback("❌ Username salah!");
+          }
+        }, 1000);
+      },
+      generateKey: function(username) {
+        return new Promise((resolve) => {
+          setTimeout(() => {
+            const key = username + "_" + Date.now();
+            resolve(key);
+          }, 1000);
+        });
+      },
+      laporan: function(key) {
+        return new Promise((resolve) => {
+          setTimeout(() => {
+            resolve(
+              `✅ Key: ${key}<br>💰 Penghasilan admin bulan ini: Rp 15.000.000`
+            );
+          }, 1000);
+        });
+      }
+    };
+
+    // ====== Proses Login (Callback + Promise) ======
+    function handleLogin() {
+      const username = document.getElementById("username").value;
+      const output = document.getElementById("output");
+
+      ModulSystem.login(username, (err, user) => {
+        if (err) {
+          output.innerHTML = err;
+        } else {
+          output.innerHTML = "✅ Login berhasil sebagai admin.<br>Membuat key...";
+          ModulSystem.generateKey(user)
+            .then((key) => {
+              output.innerHTML += `<br>🔑 Key berhasil dibuat: ${key}`;
+              return ModulSystem.laporan(key);
+            })
+            .then((laporan) => {
+              output.innerHTML += `<br><br>${laporan}`;
+            });
+        }
+      });
+    }
+  </script>
+</body>
+</html>
